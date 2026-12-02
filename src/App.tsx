@@ -163,9 +163,10 @@ export function App() {
 
   // The decks in public/decks/, for the menu that opens one.
   const [deckLibrary, setDeckLibrary] = useState<DeckEntry[]>([]);
-  useEffect(() => {
+  const refreshDeckLibrary = () => {
     void loadDeckIndex().then((index) => setDeckLibrary(index.decks));
-  }, []);
+  };
+  useEffect(refreshDeckLibrary, []);
   // Opening a deck replaces the draft, so the deck you had is kept for an Undo until you edit the new one.
   const [undoOpen, setUndoOpen] = useState<{ before: MappingDocument; opened: MappingDocument } | null>(null);
   const openDeck = (entry: DeckEntry) => {
@@ -385,7 +386,7 @@ export function App() {
               </div>
             )}
           </Menu>
-          <SaveMappingButton doc={doc} onStatus={setStatus} />
+          <SaveMappingButton doc={doc} onStatus={setStatus} onSaved={refreshDeckLibrary} />
         </div>
       </header>
       <p className="status" role="status">
