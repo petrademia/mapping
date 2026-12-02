@@ -304,6 +304,34 @@ test.describe("Save mapping", () => {
     expect(downloaded).toBe(false);
   });
 
+  test("a new name is added to the deck list at once", async ({ page }) => {
+    await openApp(page);
+    let saved: unknown = null;
+    await page.route("**/__save-deck-mapping", (route) => {
+      saved = JSON.parse(route.request().postData() ?? "null");
+      return route.fulfill({
+        status: 200,
+        json: { saved: true, created: true, path: "public/decks/zz-new-deck.mapping.json" },
+      });
+    });
+    // The index the app reads again after saving now lists the new deck.
+    await page.route("**/decks/index.json", (route) =>
+      route.fulfill({
+        json: { default: null, decks: [{ file: "zz-new-deck.mapping.json", name: "ZZ New Deck" }] },
+      }),
+    );
+    await page.getByLabel("Deck", { exact: true }).fill("ZZ New Deck");
+    let downloaded = false;
+    page.on("download", () => {
+      downloaded = true;
+    });
+    await page.getByRole("button", { name: "Save mapping" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Added to the deck list: public/decks/zz-new-deck.mapping.json" })).toBeVisible();
+    await expect(page.getByLabel("Open a deck").locator("option", { hasText: "ZZ New Deck" })).toHaveCount(1);
+    expect((saved as { name?: string } | null)?.name).toBe("ZZ New Deck");
+    expect(downloaded).toBe(false);
+  });
+
   test("downloads the file and says why when the names differ", async ({ page }) => {
     await openApp(page);
     const [download] = await Promise.all([

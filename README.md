@@ -413,11 +413,13 @@ attributes: `undesirable to draw != undesirable to include != should side out`.
   Save mapping. Paste a deck list sits under the card search, and Card labels (what the Starter,
   Extender and Brick dots and Board breaking are read from) is one line above the deck that opens
   to its two menus.
-- **Save mapping** on the dev server (`npm run dev`) overwrites the file in `public/decks/` that
-  holds a deck with the same name, instead of downloading a copy. A deck no file is named after
-  is downloaded as before and the status says why. A built or hosted copy always downloads. The
-  dev server writes only into that folder, only to a file already named after the deck, only
-  for a page on the same server, and the browser tests stub it.
+- **Save mapping** on the dev server (`npm run dev`) writes into `public/decks/` instead of
+  downloading a copy. A deck with the name of a file there overwrites it. A deck with a new name
+  becomes a new file named after it (`My Deck` is `my-deck.mapping.json`), is added to
+  `index.json`, and appears in "Open a deck" at once and in any fresh browser. A deck with no name
+  (or "untitled") or no cards is downloaded as before and the status says why, and a built or
+  hosted copy always downloads. The dev server writes only into that folder, only a file named
+  after the deck, only for a page on the same server, and the browser tests stub it.
 - **My tags.** A new deck, whether empty or imported from a `.ydk`, starts on **My tags (set on each
   card)**. Under "Card labels", "Read card labels from" switches a deck to a Hand Goal or to every Hand
   Goal, which reads the labels from the Hand Conditions instead. A saved mapping keeps the setting it
@@ -459,8 +461,8 @@ attributes: `undesirable to draw != undesirable to include != should side out`.
   at once, with its cards, Groups, Hand Goals and tags. The status line then offers Undo, which puts
   back the deck you had with any edits you had not saved; it goes away when you edit the new deck. Each deck is a `.mapping.json`
   file there (a `.ydk` beside it is optional). `public/decks/index.json` lists them and names the
-  default; after adding, renaming or removing a deck, run `npm run decks:index` to rewrite it
-  (a test fails when it is out of date). The menu is hidden when there is no index.
+  default; Save mapping keeps it current for a new deck, but after renaming or removing a deck by
+  hand, run `npm run decks:index` to rewrite it (a test fails when it is out of date). The menu is hidden when there is no index.
 - **Loading a deck list over a deck.** Load file with a `.ydk` or `.txt`, or Paste a deck
   list and Replace deck, swaps the cards and keeps your Groups, Hand Conditions and Hand
   Goals. A card that is still in the new list keeps its tags (roles, Opening Quality) and any
